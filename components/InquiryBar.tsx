@@ -7,69 +7,82 @@ import { toast } from './Toaster';
 import type { KakaoUrls } from '@/lib/kakao';
 
 /**
- * 상품 상세 위쪽에 뜨는 검은 바: [사진] 이 상품, 궁금하면 바로 문의해보세요 · 이 제품 문의하기
- * - PC: 캡처 키(PrtSc, 맥 Shift+Cmd+3/4/5)를 누르면 바로 표시
- * - 휴대폰: 상품 사진을 지나 아래로 내리면 표시 (웹에서는 휴대폰 캡처를 알 수 없음)
+ * 상품 상세 화면 아래에 붙어 있는 상담 바: [사진] 상품명 · 가격  [상담하기]
+ * - 첫 상담 버튼을 지나 조금 내리면 아래에서 올라옴 (맨 아래 정보 영역에서는 잠깐 숨김)
+ * - 누르면 상품명과 주소를 복사하고 카카오톡 상담을 엶
+ * - PC에서 캡처 키(PrtSc, 맥 Shift+Cmd+3/4/5)를 누르면 "캡처한 상품, 바로 문의해 보세요"로 바뀜
  */
-export default function InquiryBar({ urls, name, thumb }: { urls: KakaoUrls; name: string; thumb: string | null }) {
-  const [show, setShow] = useState(false);
+export default function InquiryBar({
+  urls,
+  name,
+  thumb,
+  price,
+  sold = false,
+}: {
+  urls: KakaoUrls;
+  name: string;
+  thumb: string | null;
+  price: number | null;
+  sold?: boolean;
+}) {
+  const [past, setPast] = useState(false);
+  const [atFooter, setAtFooter] = useState(false);
   const [captured, setCaptured] = useState(false);
-  const [closed, setClosed] = useState(false);
 
   useEffect(() => {
+    const onScroll = () => setPast(window.scrollY > window.innerHeight * 0.55);
     const onKey = (e: KeyboardEvent) => {
       const mac = e.metaKey && e.shiftKey && ['3', '4', '5'].includes(e.key);
       if (e.key === 'PrintScreen' || mac) {
         setCaptured(true);
-        setShow(true);
-        setClosed(false);
+        setPast(true);
       }
     };
-    const onScroll = () => {
-      // 화면 높이의 70% 이상 내렸을 때 (사진 영역을 지난 정도)
-      if (window.scrollY > window.innerHeight * 0.7) setShow(true);
-      else if (!captured) setShow(false);
-    };
-    window.addEventListener('keyup', onKey);
+    onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
-    return () => {
-      window.removeEventListener('keyup', onKey);
-      window.removeEventListener('scroll', onScroll);
-    };
-  }, [captured]);
+    window.addEventListener('keyup', onKey);
 
-  const visible = show && !closed;
+    // 맨 아래(회사 정보)가 보이면 가리지 않게 숨김
+    const footer = document.querySelector('footer');
+    const io = footer ? new IntersectionObserver(([en]) => setAtFooter(en.isIntersecting), { rootMargin: '0px 0px -40px 0px' }) : null;
+    if (footer && io) io.observe(footer);
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('keyup', onKey);
+      io?.disconnect();
+    };
+  }, []);
+
+  const visible = past && !atFooter;
+  const sub = sold ? 'Sold' : price ? `₩ ${price.toLocaleString()}` : 'Price upon request';
 
   return (
     <div
-      className={`app-fixed-xi fixed inset-x-3 top-[calc(env(safe-area-inset-top)+108px)] z-30 transition-all duration-300 ${
-        visible ? 'opacity-100 translate-y-0' : 'pointer-events-none opacity-0 -translate-y-3'
-      }`}
+      className={`app-fixed-x fixed inset-x-0 bottom-0 z-40 transition-transform duration-300 ease-out ${visible ? 'translate-y-0' : 'translate-y-full'}`}
       aria-hidden={!visible}
     >
-      <div className="flex items-center gap-3 border border-rule bg-abyss/95 py-2.5 pl-2.5 pr-2 text-fg shadow-xl backdrop-blur">
-        <span className="h-10 w-10 shrink-0 overflow-hidden rounded-lg bg-paper">
+      <div className="flex items-center gap-3 border-t border-rule bg-abyss/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-12px_30px_rgba(0,0,0,0.35)] backdrop-blur">
+        <span className="relative h-11 w-11 shrink-0 overflow-hidden bg-panel">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          {thumb && <img src={thumbUrl(thumb)} alt="" className="h-full w-full object-cover" />}
+          {thumb && <img src={thumbUrl(thumb)} alt="" className={`h-full w-full object-cover ${sold ? 'brightness-50' : ''}`} />}
         </span>
-        <p className="min-w-0 flex-1 text-[13px] leading-snug">
-          {captured ? '캡처한 상품, 바로 문의해 보세요.' : '이 시계에 대해 상담받아 보세요.'}
-        </p>
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-[12.5px] text-fg/90">{captured ? '캡처한 상품, 바로 문의해 보세요' : name}</p>
+          <p className={`mt-0.5 truncate font-serif text-[13px] italic ${sold ? 'text-fg/50' : 'text-accent'}`}>{sub}</p>
+        </div>
         <KakaoLink
           urls={urls}
+          tabIndex={visible ? 0 : -1}
           onClick={async () => {
             try {
               await navigator.clipboard.writeText(`[상품 문의] ${name}\n${location.href}`);
               toast('상품명이 복사됐어요. 카톡창에 붙여넣기 해주세요');
             } catch {}
           }}
-          className="shrink-0 bg-accent px-3 py-2 text-[12.5px] font-medium text-paper active:scale-95 transition-transform"
+          className="shrink-0 bg-accent px-5 py-3 text-[13px] font-medium text-paper transition-transform active:scale-95"
         >
-          상담하기
+          {sold ? '비슷한 시계 상담' : '상담하기'}
         </KakaoLink>
-        <button type="button" onClick={() => setClosed(true)} aria-label="닫기" className="shrink-0 px-1 text-lg text-white/50 active:scale-90">
-          ×
-        </button>
       </div>
     </div>
   );

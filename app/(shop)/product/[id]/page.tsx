@@ -16,6 +16,7 @@ import { KakaoBar } from '@/components/KakaoButton';
 import InquiryBar from '@/components/InquiryBar';
 import { hasKakao } from '@/lib/kakao';
 import { collectionHref } from '@/components/Header';
+import { thumb } from '@/lib/img';
 
 export const revalidate = 60;
 export async function generateStaticParams() {
@@ -90,6 +91,13 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
     inspectCount = posts.length;
   }
 
+  // 이 상품에 실제로 연결된 기록 (출고영상 + 연결된 검수 게시물)
+  const ownRecords = inspectTitle === '이 시계의 검수' ? inspectCount : 0;
+  const recordThumbs = [
+    ...(p.video_url && p.thumbnail_url ? [p.thumbnail_url] : []),
+    ...((linked.data ?? []) as Shipping[]).map((x) => x.thumbnail_url).filter(Boolean),
+  ].slice(0, 3) as string[];
+
   const detailImages = (p.product_images ?? []).sort((a, b) => a.sort_order - b.sort_order).map((i) => i.url);
   const gallery = [...(p.thumbnail_url ? [p.thumbnail_url] : []), ...detailImages];
   const similarList = (similar.data ?? []) as Product[];
@@ -98,9 +106,9 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
   const kakao = kakaoOf(settings);
 
   return (
-    <div className="mx-auto max-w-6xl ">
+    <div className="mx-auto max-w-6xl pb-24">
       <RecentRecorder item={saved} />
-      {hasKakao(kakao) && <InquiryBar urls={kakao} name={p.name} thumb={p.thumbnail_url} />}
+      {hasKakao(kakao) && <InquiryBar urls={kakao} name={p.name} thumb={p.thumbnail_url} price={p.price} sold={!!p.is_sold} />}
 
       <div className=" ">
         <Gallery images={gallery} alt={p.name} />
@@ -110,20 +118,51 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
           {p.brands && (
             <Link href={`/brand/${p.brands.slug}`} className="eyebrow hover:opacity-70">{p.brands.name_en ?? p.brands.name_ko}</Link>
           )}
+          {p.is_sold && (
+            <p className="mt-4 w-fit border border-fg/50 px-3 py-1.5 font-display text-[9.5px] font-medium uppercase tracking-[0.4em] text-fg/80">
+              Sold
+            </p>
+          )}
           <h1 className="mt-4 text-[22px] font-light leading-[1.45] tracking-[-0.01em]">{p.name}</h1>
           <p className="mt-3 text-[12.5px] text-fg/45">
             {[p.collection, p.model_no && `Ref. ${p.model_no}`, p.gender || '공용'].filter(Boolean).join('  ·  ')}
           </p>
 
           <div className="mt-8 border-t border-rule pt-7">
-            <p className="font-serif text-[24px] italic text-fg/90">{p.price ? `₩ ${p.price.toLocaleString()}` : 'Price upon request'}</p>
-            <p className="mt-1.5 text-[12.5px] text-fg/45">가격과 재고는 상담 시 안내해 드립니다.</p>
-            {p.stock_type === 'domestic' && (
+            {p.is_sold ? (
+              <>
+                <p className="font-serif text-[24px] italic text-fg/60">Sold</p>
+                <p className="mt-1.5 text-[12.5px] leading-relaxed text-fg/45">판매가 완료된 시계예요. 같은 모델이나 비슷한 시계는 상담으로 찾아드려요.</p>
+              </>
+            ) : (
+              <>
+                <p className="font-serif text-[24px] italic text-fg/90">{p.price ? `₩ ${p.price.toLocaleString()}` : 'Price upon request'}</p>
+                <p className="mt-1.5 text-[12.5px] text-fg/45">가격과 재고는 상담 시 안내해 드립니다.</p>
+              </>
+            )}
+            {!p.is_sold && p.stock_type === 'domestic' && (
               <p className="mt-4 flex items-center gap-2 text-[12.5px] text-accent">
                 <span className="h-1.5 w-1.5 rounded-full bg-accent" /> 국내 보유 · 상담 후 바로 배송
               </p>
             )}
           </div>
+
+          {/* 이 시계의 검수 기록 요약 → 아래 기록으로 이동 */}
+          {ownRecords > 0 && (
+            <a href="#inspect" className="mt-7 flex items-center gap-3.5 border border-rule px-3.5 py-3 transition-colors hover:border-accent/50">
+              <span className="flex shrink-0 -space-x-2.5">
+                {recordThumbs.map((t, i) => (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img key={i} src={thumb(t)} alt="" className="h-10 w-10 border-2 border-paper object-cover" />
+                ))}
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-[13px] text-fg/90">이 시계의 검수 기록 {ownRecords}건</span>
+                <span className="block text-[11.5px] text-fg/45">출고 전 실물 사진 · 영상으로 확인하세요</span>
+              </span>
+              <span className="shrink-0 font-display text-[10px] uppercase tracking-[0.2em] text-accent">View →</span>
+            </a>
+          )}
 
           {hasKakao(kakao) && (
             <div className="mt-8">
@@ -156,12 +195,16 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
             <Spec label="배송">{[settings.shipping_method || '택배', settings.shipping_fee || '기본 무료'].join(' · ')}</Spec>
             <Spec label="결제">상담 후 계좌이체</Spec>
           </dl>
+          <Link href="/faq" className="mt-5 flex items-center justify-between border border-rule px-4 py-3.5 text-[12.5px] text-fg/70 transition-colors hover:border-accent/50">
+            <span>구매 · 배송 · 검수 · 보증, 자주 묻는 질문</span>
+            <span className="text-accent">→</span>
+          </Link>
         </section>
       </div>
 
       <div className="px-5 ">
         {/* 검수 기록 */}
-        <div className="mt-20 ">
+        <div id="inspect" className="mt-20 scroll-mt-28">
           <InspectStrip title={inspectTitle} count={inspectCount} hasProductVideo={!!p.video_url} productVideoThumb={p.thumbnail_url} posts={posts} />
         </div>
 

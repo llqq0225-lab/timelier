@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import ProductCard from '@/components/ProductCard';
 import { createPublicClient } from '@/lib/supabase/public';
-import type { Product } from '@/lib/types';
+import { soldLast, type Product } from '@/lib/types';
 
 export const metadata: Metadata = { title: '검색' };
 
@@ -29,7 +29,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
       if (w === '국내재고') query = query.eq('stock_type', 'domestic');
       else query = query.or(`name.ilike.%${w}%,model_no.ilike.%${w}%,collection.ilike.%${w}%`);
     }
-    products = ((await query).data ?? []) as Product[];
+    products = soldLast(((await query).data ?? []) as Product[]);
     brandName = products[0]?.brands?.name_ko ?? '';
   }
 

@@ -21,6 +21,7 @@ export type Product = {
   stock_type: 'order' | 'domestic';
   recent_sales: number;
   is_visible: boolean;
+  is_sold?: boolean; // 판매 완료 (SOLD)
   sort_order: number;
   created_at: string;
   collection: string | null;
@@ -92,4 +93,9 @@ export function siteUrl(settings: Record<string, string>) {
   if (/^https?:\/\//.test(fromSettings)) return fromSettings;
   const v = process.env.VERCEL_PROJECT_PRODUCTION_URL || process.env.VERCEL_URL;
   return v ? `https://${v}` : 'http://localhost:3000';
+}
+
+/** 목록에서 판매 완료(SOLD) 상품은 뒤로 (순서는 그대로 유지) */
+export function soldLast<T extends { is_sold?: boolean | null }>(list: T[]): T[] {
+  return [...list.filter((p) => !p.is_sold), ...list.filter((p) => p.is_sold)];
 }

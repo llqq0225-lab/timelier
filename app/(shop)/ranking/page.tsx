@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import ProductCard from '@/components/ProductCard';
 import { createPublicClient } from '@/lib/supabase/public';
-import type { Brand, Product } from '@/lib/types';
+import { soldLast, type Brand, type Product } from '@/lib/types';
 import FilterPanel from '@/components/FilterPanel';
 import { FACET_FIELDS, applyFilters, readFilters, type FacetRow } from '@/lib/attributes';
 
@@ -32,7 +32,7 @@ export default async function SelectionPage({ searchParams }: { searchParams: Pr
   let facetQ = supabase.from('products').select(FACET_FIELDS).limit(3000);
   if (brand) facetQ = facetQ.eq('brand_id', brand.id);
   const [{ data, count }, { data: facetData }] = await Promise.all([query, facetQ]);
-  const products = (data ?? []) as Product[];
+  const products = soldLast((data ?? []) as Product[]);
   const facets = (facetData ?? []) as FacetRow[];
   // 필터 창의 컬렉션: 상품이 많은 순서로 최대 24개
   const colCount = new Map<string, number>();

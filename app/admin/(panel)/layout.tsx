@@ -18,6 +18,7 @@ const MENU = [
   { href: '/admin/settings', label: '배너 · 사이트 설정' },
   { href: '/admin/showcase', label: '메인 제품 줄 (배너+리스트)' },
   { href: '/admin/about', label: '메종 이야기 (About)' },
+  { href: '/admin/faq', label: '자주 묻는 질문 (FAQ)' },
 ];
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {

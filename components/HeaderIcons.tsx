@@ -92,6 +92,11 @@ export default function HeaderIcons({ brands }: { brands: BrandMenu[] }) {
                 공지사항 <span className="text-fg/25">›</span>
               </Link>
             </li>
+            <li>
+              <Link href="/faq" className="flex items-center justify-between px-5 py-3.5 font-medium active:bg-panel/50">
+                <span>자주 묻는 질문 <span className="ml-1.5 font-display text-[10px] uppercase tracking-[0.2em] text-fg/40">FAQ</span></span> <span className="text-fg/25">›</span>
+              </Link>
+            </li>
           </ul>
 
           <p className="border-t border-rule px-5 pt-5 pb-2 text-xs font-semibold tracking-widest text-accent">BRAND</p>

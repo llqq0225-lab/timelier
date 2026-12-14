@@ -3,7 +3,7 @@ import ProductCard from '@/components/ProductCard';
 import ReviewStrip from '@/components/ReviewStrip';
 import KakaoLink from '@/components/KakaoLink';
 import { createPublicClient } from '@/lib/supabase/public';
-import { getSettings, kakaoOf, type Brand, type BrandCollection, type Product, type Review, type Shipping } from '@/lib/types';
+import { getSettings, kakaoOf, soldLast, type Brand, type BrandCollection, type Product, type Review, type Shipping } from '@/lib/types';
 import { hasKakao } from '@/lib/kakao';
 import { thumb } from '@/lib/img';
 import ShowcaseRow from '@/components/ShowcaseRow';
@@ -73,7 +73,7 @@ export default async function Home() {
           let q = supabase.from('products').select(PRODUCT_FIELDS).eq('brand_id', b.id);
           if (sc.collection) q = q.eq('collection', sc.collection);
           const { data } = await q.order('sort_order').order('created_at', { ascending: false }).limit(sc.limit || 8);
-          products = (data ?? []) as Product[];
+          products = soldLast((data ?? []) as Product[]);
         }
         const href =
           sc.mode === 'brand' && b ? `/brand/${b.slug}${sc.collection ? `?c=${encodeURIComponent(sc.collection)}` : ''}` : '/ranking';
@@ -90,7 +90,7 @@ export default async function Home() {
           supabase.from('collection_images').select('image_url').eq('brand_id', c.brand_id).eq('collection', c.collection).maybeSingle(),
           supabase.from('products').select(PRODUCT_FIELDS).eq('brand_id', c.brand_id).eq('collection', c.collection).order('sort_order').order('created_at', { ascending: false }).limit(8),
         ]);
-        const list = (prods ?? []) as Product[];
+        const list = soldLast((prods ?? []) as Product[]);
         return {
           image: (custom?.image_url as string | undefined) ?? list.find((p) => p.thumbnail_url)?.thumbnail_url ?? null,
           title: `${b.name_en ?? b.name_ko} ${c.collection}`,
@@ -124,7 +124,7 @@ export default async function Home() {
           <p className="py-10 text-center text-sm text-fg/55">관리자 페이지에서 상품을 등록하면 여기에 표시돼요.</p>
         ) : (
           <div className="grid grid-cols-2 gap-x-4 gap-y-14 ">
-            {(selection.data as Product[]).map((p) => (
+            {soldLast((selection.data ?? []) as Product[]).map((p) => (
               <ProductCard key={p.id} p={p} />
             ))}
           </div>

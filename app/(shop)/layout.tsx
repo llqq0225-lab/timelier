@@ -89,6 +89,7 @@ export default async function ShopLayout({ children }: { children: React.ReactNo
                 <li><Link href="/shipping" className="hover:text-accent">검수 아틀리에</Link></li>
                 <li><Link href="/reviews" className="hover:text-accent">고객 이야기</Link></li>
                 <li><Link href="/notice" className="hover:text-accent">공지사항</Link></li>
+                <li><Link href="/faq" className="hover:text-accent">자주 묻는 질문</Link></li>
               </ul>
             </div>
             <div className="col-span-2">

@@ -13,7 +13,7 @@ function SubmitButton() {
   return <button className="btn" disabled={pending}>{pending ? '저장 중…' : '저장하기'}</button>;
 }
 
-export default function ShippingForm({ item, brands }: { item?: Shipping; brands: Brand[] }) {
+export default function ShippingForm({ item, brands, productId }: { item?: Shipping; brands: Brand[]; productId?: number | null }) {
   const [thumb, setThumb] = useState(item?.thumbnail_url ?? '');
   const today = new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Seoul' });
 
@@ -47,7 +47,7 @@ export default function ShippingForm({ item, brands }: { item?: Shipping; brands
           </div>
           <div className="md:col-span-2">
             <label className="label">어떤 상품의 출고인가요? (연결하면 그 상품 상세의 &lsquo;실시간 검수&rsquo;에 나와요)</label>
-            <ProductPicker initialId={item?.product_id} />
+            <ProductPicker initialId={item?.product_id ?? productId} />
           </div>
         </div>
 

@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import ProductCard from '@/components/ProductCard';
 import { createPublicClient } from '@/lib/supabase/public';
-import type { Brand, BrandCollection, Product } from '@/lib/types';
+import { soldLast, type Brand, type BrandCollection, type Product } from '@/lib/types';
 import FilterPanel from '@/components/FilterPanel';
 import { FACET_FIELDS, applyFilters, readFilters, type FacetRow } from '@/lib/attributes';
 
@@ -95,7 +95,7 @@ export default async function BrandPage({ params, searchParams }: { params: Prom
   // 관리자에서 직접 정한 모델 이미지가 있으면 그걸로
   for (const r of (customRows ?? []) as { collection: string; image_url: string }[]) thumbs.set(r.collection, r.image_url);
 
-  const products = (data ?? []) as Product[];
+  const products = soldLast((data ?? []) as Product[]);
   const totalPages = Math.max(1, Math.ceil((count ?? 0) / PAGE_SIZE));
   const href = (o: Partial<SP>) => {
     const q = new URLSearchParams();

@@ -152,6 +152,14 @@ export default function ProductForm({
           사이트에 노출
         </label>
 
+        <label className="flex items-start gap-2 text-sm">
+          <input type="checkbox" name="is_sold" defaultChecked={product?.is_sold ?? false} className="mt-0.5" />
+          <span>
+            <b>판매 완료 (SOLD)</b>
+            <span className="block text-xs text-neutral-500">체크하면 사이트에 그대로 보이되 ‘SOLD’ 표시가 붙고, 목록에서는 판매 중인 시계 뒤로 가요.</span>
+          </span>
+        </label>
+
         <div className="flex gap-2">
           <SubmitButton />
           <a href="/admin/products" className="btn-line">취소</a>

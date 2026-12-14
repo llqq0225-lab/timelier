@@ -49,6 +49,7 @@ export async function saveProduct(formData: FormData) {
     recent_sales: num(formData.get('recent_sales')) ?? 0,
     sort_order: num(formData.get('sort_order')) ?? 0,
     is_visible: formData.get('is_visible') === 'on',
+    is_sold: formData.get('is_sold') === 'on',
   };
 
   let productId = id;
@@ -192,7 +193,7 @@ export async function saveSettings(formData: FormData) {
 
 /* ---------------- 상품 일괄 관리 ---------------- */
 
-export type BulkAction = 'show' | 'hide' | 'domestic' | 'order' | 'collection' | 'gender' | 'material' | 'strap' | 'sales' | 'pin' | 'unpin' | 'delete';
+export type BulkAction = 'show' | 'hide' | 'sold' | 'unsold' | 'domestic' | 'order' | 'collection' | 'gender' | 'material' | 'strap' | 'sales' | 'pin' | 'unpin' | 'delete';
 
 export async function bulkProducts(ids: number[], action: BulkAction, value?: string) {
   const supabase = await requireAdmin();
@@ -200,6 +201,8 @@ export async function bulkProducts(ids: number[], action: BulkAction, value?: st
   const patch: Record<string, unknown> | null =
     action === 'show' ? { is_visible: true }
     : action === 'hide' ? { is_visible: false }
+    : action === 'sold' ? { is_sold: true }
+    : action === 'unsold' ? { is_sold: false }
     : action === 'domestic' ? { stock_type: 'domestic' }
     : action === 'order' ? { stock_type: 'order' }
     : action === 'collection' ? { collection: value?.trim() || null }
@@ -424,4 +427,15 @@ export async function saveShowcases(json: string) {
   const { error } = await supabase.from('site_settings').upsert({ key: 'home_showcases', value: json });
   if (error) throw new Error(error.message);
   revalidatePath('/');
+}
+
+
+/* ---------------- 자주 묻는 질문 (FAQ) ---------------- */
+
+export async function saveFaq(json: string) {
+  const supabase = await requireAdmin();
+  JSON.parse(json); // 형식 확인
+  const { error } = await supabase.from('site_settings').upsert({ key: 'faq_items', value: json });
+  if (error) throw new Error(error.message);
+  revalidatePath('/faq');
 }

@@ -69,6 +69,8 @@ export default function ProductTable({ products, collections }: { products: Prod
           <b className="mr-2 text-sm">{sel.size}개 선택</b>
           <button className={btn} disabled={pending} onClick={() => run('show')}>노출</button>
           <button className={btn} disabled={pending} onClick={() => run('hide')}>숨김</button>
+          <button className={btn} disabled={pending} onClick={() => run('sold')}>판매 완료 (SOLD)</button>
+          <button className={btn} disabled={pending} onClick={() => run('unsold')}>판매 중으로</button>
           <button className={btn} disabled={pending} onClick={() => run('pin')}>📌 맨 위 고정</button>
           <button className={btn} disabled={pending} onClick={() => run('unpin')}>고정 해제</button>
           <button className={btn} disabled={pending} onClick={() => run('domestic')}>국내재고로</button>
@@ -171,6 +173,7 @@ export default function ProductTable({ products, collections }: { products: Prod
                     {p.is_visible ? '노출' : '숨김'}
                   </span>
                   {p.stock_type === 'domestic' && <span className="text-xs px-2 py-0.5 rounded bg-amber-100 text-amber-800">국내</span>}
+                  {p.is_sold && <span className="text-xs px-2 py-0.5 rounded bg-neutral-900 text-white">SOLD</span>}
                 </td>
               </tr>
             ))}

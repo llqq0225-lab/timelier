@@ -1,5 +1,6 @@
 'use client';
 
+import { usePathname } from 'next/navigation';
 import { useCurrentProduct } from '@/lib/local-store';
 import { toast } from './Toaster';
 import KakaoLink from './KakaoLink';
@@ -40,6 +41,8 @@ export function KakaoBar({ urls, productName }: { urls: KakaoUrls; productName?:
 /** 오른쪽 아래 떠있는 상담 버튼. 상품 상세에서는 그 상품명을 복사 */
 export function KakaoFloat({ urls }: { urls: KakaoUrls }) {
   const current = useCurrentProduct();
+  const path = usePathname();
+  if (path.startsWith('/product/')) return null; // 상품 상세는 아래 상담 바가 대신함
   return (
     <KakaoLink
       urls={urls}

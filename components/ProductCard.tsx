@@ -14,12 +14,19 @@ export default function ProductCard({ p }: { p: Product; rank?: number }) {
             src={thumb(p.thumbnail_url)}
             alt={p.name}
             loading="lazy"
-            className="h-full w-full object-cover transition-transform duration-[1200ms] ease-out group-hover:scale-[1.04]"
+            className={`h-full w-full object-cover transition-transform duration-[1200ms] ease-out group-hover:scale-[1.04] ${p.is_sold ? 'brightness-[0.55] saturate-[0.6]' : ''}`}
           />
         ) : (
           <div className="h-full w-full flex items-center justify-center font-serif text-fg/30">Timelier</div>
         )}
-        {p.stock_type === 'domestic' && (
+        {p.is_sold && (
+          <span className="absolute inset-0 flex items-center justify-center" aria-label="판매 완료">
+            <span className="border border-fg/70 px-4 py-2 font-display text-[11px] font-medium uppercase tracking-[0.45em] text-fg [text-indent:0.45em]">
+              Sold
+            </span>
+          </span>
+        )}
+        {!p.is_sold && p.stock_type === 'domestic' && (
           <span className="absolute left-3 top-3 font-display text-[9px] font-medium uppercase tracking-[0.22em] text-fg/80">In boutique</span>
         )}
         <WishButton variant="overlay" item={{ id: p.id, name: p.name, thumb: p.thumbnail_url, brand: p.brands?.name_ko }} />
@@ -31,7 +38,9 @@ export default function ProductCard({ p }: { p: Product; rank?: number }) {
           </p>
         )}
         <p className="mx-auto mt-2.5 max-w-[22rem] text-[13px] font-light leading-[1.6] line-clamp-2 text-fg/90">{p.name}</p>
-        <p className="mt-2 font-serif text-[13px] italic text-fg/45">{p.price ? `₩ ${p.price.toLocaleString()}` : 'Price upon request'}</p>
+        <p className="mt-2 font-serif text-[13px] italic text-fg/45">
+          {p.is_sold ? 'Sold' : p.price ? `₩ ${p.price.toLocaleString()}` : 'Price upon request'}
+        </p>
       </div>
     </Link>
   );
