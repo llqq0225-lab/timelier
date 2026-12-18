@@ -14,7 +14,7 @@ export default function FaqList({ items }: { items: FaqItem[] }) {
   return (
     <div>
       {cats.length > 1 && (
-        <div className="no-scrollbar -mx-5 flex gap-2 overflow-x-auto px-5 pb-1">
+        <div className="no-scrollbar flex gap-2 overflow-x-auto pb-1">
           {['', ...cats].map((c) => (
             <button
               key={c || 'all'}
@@ -33,7 +33,7 @@ export default function FaqList({ items }: { items: FaqItem[] }) {
         </div>
       )}
 
-      <ul className="mt-8 border-t border-rule">
+      <ul className="mt-6 border-t border-rule">
         {shown.map(({ it, i }) => {
           const on = open === i;
           return (

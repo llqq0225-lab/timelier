@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { thumb as thumbUrl } from '@/lib/img';
 import KakaoLink from './KakaoLink';
+import { LiveCorner } from './LiveDot';
 import { toast } from './Toaster';
 import type { KakaoUrls } from '@/lib/kakao';
 
@@ -79,8 +80,9 @@ export default function InquiryBar({
               toast('상품명이 복사됐어요. 카톡창에 붙여넣기 해주세요');
             } catch {}
           }}
-          className="shrink-0 bg-accent px-5 py-3 text-[13px] font-medium text-paper transition-transform active:scale-95"
+          className="relative flex shrink-0 items-center bg-accent px-5 py-3 text-[13px] font-medium text-paper transition-transform active:scale-95"
         >
+          <LiveCorner />
           {sold ? '비슷한 시계 상담' : '상담하기'}
         </KakaoLink>
       </div>

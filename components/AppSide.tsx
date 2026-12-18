@@ -1,6 +1,7 @@
 import QRCode from 'qrcode';
 import Wordmark from './Wordmark';
 import KakaoLink from './KakaoLink';
+import { LiveCorner } from './LiveDot';
 import type { KakaoUrls } from '@/lib/kakao';
 
 /** PC 화면 왼쪽: 브랜드 소개 + 휴대폰으로 여는 QR (넓은 화면에서만 보임) */
@@ -29,7 +30,7 @@ export default async function AppSide({ url, kakao }: { url: string; kakao: Kaka
           </div>
         </div>
         {(kakao.friend || kakao.openchat) && (
-          <KakaoLink urls={kakao} className="cta mt-6 w-full">Private Consultation</KakaoLink>
+          <KakaoLink urls={kakao} className="cta relative mt-6 w-full"><LiveCorner />Private Consultation</KakaoLink>
         )}
       </div>
     </aside>

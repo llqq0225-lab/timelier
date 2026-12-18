@@ -6,6 +6,8 @@ import { createPublicClient } from '@/lib/supabase/public';
 import { getSettings, kakaoOf, type Product, type Review, type Shipping } from '@/lib/types';
 import { VideoFrame } from '@/lib/charlla';
 import Gallery from '@/components/Gallery';
+import ProductFaq from '@/components/ProductFaq';
+import { parseFaq } from '@/lib/faq';
 import InspectStrip from '@/components/InspectStrip';
 import ReviewStrip from '@/components/ReviewStrip';
 import ProductCard from '@/components/ProductCard';
@@ -193,10 +195,7 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
             <Spec label="배송">{[settings.shipping_method || '택배', settings.shipping_fee || '기본 무료'].join(' · ')}</Spec>
             <Spec label="결제">상담 후 계좌이체</Spec>
           </dl>
-          <Link href="/faq" className="mt-5 flex items-center justify-between border border-rule px-4 py-3.5 text-[12.5px] text-fg/70 transition-colors hover:border-accent/50">
-            <span>구매 · 배송 · 검수 · 보증, 자주 묻는 질문</span>
-            <span className="text-accent">→</span>
-          </Link>
+          <ProductFaq items={parseFaq(settings.faq_items).filter((i) => i.q.trim())} />
         </section>
       </div>
 

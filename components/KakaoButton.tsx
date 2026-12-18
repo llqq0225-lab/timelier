@@ -1,6 +1,7 @@
 'use client';
 
 import { usePathname } from 'next/navigation';
+import { LiveCorner } from './LiveDot';
 import { useCurrentProduct } from '@/lib/local-store';
 import { toast } from './Toaster';
 import KakaoLink from './KakaoLink';
@@ -32,7 +33,8 @@ async function copyProduct(name: string | null | undefined) {
 /** 상품 상세의 상담 버튼 (금색) */
 export function KakaoBar({ urls, productName }: { urls: KakaoUrls; productName?: string }) {
   return (
-    <KakaoLink urls={urls} onClick={() => copyProduct(productName)} className="cta-solid w-full">
+    <KakaoLink urls={urls} onClick={() => copyProduct(productName)} className="cta-solid relative w-full">
+      <LiveCorner />
       Private Consultation
     </KakaoLink>
   );
@@ -53,6 +55,7 @@ export function KakaoFloat({ urls }: { urls: KakaoUrls }) {
       <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <path d="M4 5h16v11H8l-4 3z" />
       </svg>
+      <LiveCorner />
       <span className="hidden font-display text-[10.5px] font-medium uppercase tracking-[0.25em]">Concierge</span>
     </KakaoLink>
   );
