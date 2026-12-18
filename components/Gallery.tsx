@@ -43,7 +43,7 @@ function Slider({
   const go = (d: number) => onIndex(Math.min(images.length - 1, Math.max(0, index + d)));
   const arrow =
     // 마우스가 있는 기기(PC)에서만 보이는 화살표. 휴대폰은 손가락으로 넘김
-    'hidden [@media(hover:hover)]:flex absolute top-1/2 -translate-y-1/2 h-11 w-11 items-center justify-center rounded-full bg-abyss/60 text-2xl text-fg shadow backdrop-blur-sm transition hover:bg-abyss/85 active:scale-90 disabled:!opacity-0 disabled:pointer-events-none';
+    'hidden [@media(hover:hover)]:flex absolute top-[42%] -translate-y-1/2 h-12 w-10 items-center justify-center text-white/70 transition hover:text-white active:scale-90 disabled:!opacity-0 disabled:pointer-events-none';
 
   return (
     <div className={`relative group ${full ? 'h-full' : 'h-full'}`}>
@@ -64,8 +64,12 @@ function Slider({
       </div>
       {images.length > 1 && (
         <>
-          <button type="button" aria-label="이전 사진" onClick={() => go(-1)} disabled={index === 0} className={`${arrow} left-3`}>‹</button>
-          <button type="button" aria-label="다음 사진" onClick={() => go(1)} disabled={index === images.length - 1} className={`${arrow} right-3`}>›</button>
+          <button type="button" aria-label="이전 사진" onClick={() => go(-1)} disabled={index === 0} className={`${arrow} left-2`}>
+            <svg width="14" height="26" viewBox="0 0 14 26" fill="none" stroke="currentColor" strokeWidth="1.2"><path d="M12 1L2 13l10 12" /></svg>
+          </button>
+          <button type="button" aria-label="다음 사진" onClick={() => go(1)} disabled={index === images.length - 1} className={`${arrow} right-2`}>
+            <svg width="14" height="26" viewBox="0 0 14 26" fill="none" stroke="currentColor" strokeWidth="1.2"><path d="M2 1l10 12L2 25" /></svg>
+          </button>
         </>
       )}
     </div>
@@ -125,54 +129,72 @@ export function Lightbox({
   );
 }
 
-/** 상품 사진: 크게 넘겨보고, 아래에 작은 사진 4장 + '+N' */
-export default function Gallery({ images, alt }: { images: string[]; alt: string }) {
+/**
+ * 상품 사진: 세로로 긴 사진을 손가락으로 넘겨보고, 아래쪽 검은 그라데이션 위에 브랜드 · 상품명
+ * 사진을 누르면 전체 화면, 아래 얇은 줄로 지금 몇 번째 사진인지 표시
+ */
+export default function Gallery({
+  images,
+  alt,
+  brand,
+  brandHref,
+  title,
+  sold = false,
+}: {
+  images: string[];
+  alt: string;
+  brand?: string | null;
+  brandHref?: string;
+  title?: string;
+  sold?: boolean;
+}) {
   const [idx, setIdx] = useState(0);
   const [open, setOpen] = useState(false);
 
-  if (images.length === 0) {
-    return <div className="aspect-square bg-panel flex items-center justify-center text-fg/40">No image</div>;
-  }
+  const caption = title && (
+    <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 via-black/45 to-transparent px-6 pb-7 pt-28">
+      <div className="flex items-center gap-3">
+        {brand &&
+          (brandHref ? (
+            <a href={brandHref} className="pointer-events-auto font-display text-[10px] font-medium uppercase tracking-[0.38em] text-accent hover:opacity-75">
+              {brand}
+            </a>
+          ) : (
+            <span className="font-display text-[10px] font-medium uppercase tracking-[0.38em] text-accent">{brand}</span>
+          ))}
+        {sold && <span className="border border-white/60 px-2 py-[3px] font-display text-[8.5px] font-medium uppercase tracking-[0.35em] text-white/85">Sold</span>}
+      </div>
+      <h1 className="mt-3 text-[21px] font-light leading-[1.4] tracking-[-0.01em] text-white [text-shadow:0_1px_18px_rgba(0,0,0,0.45)]">{title}</h1>
 
-  // 지금 보는 사진이 작은 사진 4장 안에 들어오도록 범위 이동
-  const VISIBLE = 4;
-  const startThumb = Math.min(Math.max(0, idx - 1), Math.max(0, images.length - VISIBLE));
-  const thumbs = images.slice(startThumb, startThumb + VISIBLE);
-  const rest = images.length - (startThumb + thumbs.length);
-
-  return (
-    <div className="relative aspect-square overflow-hidden bg-panel">
-      <Slider images={images} alt={alt} index={idx} onIndex={setIdx} onOpen={() => setOpen(true)} />
-
+      {/* 지금 몇 번째 사진인지: 얇은 줄 + 숫자 */}
       {images.length > 1 && (
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 flex justify-center gap-1.5 bg-gradient-to-t from-black/45 to-transparent pb-3 pt-10">
-          {thumbs.map((src, i) => {
-            const real = startThumb + i;
-            return (
-              <button
-                key={src + real}
-                type="button"
-                onClick={() => setIdx(real)}
-                aria-label={`${real + 1}번째 사진`}
-                className={`pointer-events-auto h-12 w-12 overflow-hidden border transition active:scale-90 ${real === idx ? 'border-white' : 'border-transparent opacity-75'}`}
-              >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={thumb(src)} alt="" loading="lazy" className="h-full w-full object-cover" />
-              </button>
-            );
-          })}
-          {rest > 0 && (
-            <button
-              type="button"
-              onClick={() => setOpen(true)}
-              className="pointer-events-auto flex h-12 w-12 items-center justify-center bg-abyss/70 text-sm font-semibold text-white active:scale-90 transition"
-            >
-              +{rest}
-            </button>
-          )}
+        <div className="mt-5 flex items-center gap-4">
+          <div className="flex flex-1 gap-1">
+            {images.slice(0, 12).map((_, i) => (
+              <span key={i} className={`h-px flex-1 transition-colors duration-300 ${i === Math.min(idx, 11) ? 'bg-white' : 'bg-white/25'}`} />
+            ))}
+          </div>
+          <span className="shrink-0 font-serif text-[13px] italic text-white/70">
+            {String(idx + 1).padStart(2, '0')} <span className="text-white/35">/ {String(images.length).padStart(2, '0')}</span>
+          </span>
         </div>
       )}
+    </div>
+  );
 
+  if (images.length === 0) {
+    return (
+      <div className="relative flex aspect-[4/5] items-center justify-center bg-panel text-fg/40">
+        No image
+        {caption}
+      </div>
+    );
+  }
+
+  return (
+    <div className="relative aspect-[4/5] overflow-hidden bg-panel">
+      <Slider images={images} alt={alt} index={idx} onIndex={setIdx} onOpen={() => setOpen(true)} />
+      {caption}
       {open && <Lightbox images={images} start={idx} alt={alt} onClose={() => setOpen(false)} />}
     </div>
   );

@@ -111,20 +111,18 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
       {hasKakao(kakao) && <InquiryBar urls={kakao} name={p.name} thumb={p.thumbnail_url} price={p.price} sold={!!p.is_sold} />}
 
       <div className=" ">
-        <Gallery images={gallery} alt={p.name} />
+        <Gallery
+          images={gallery}
+          alt={p.name}
+          title={p.name}
+          brand={p.brands ? p.brands.name_en ?? p.brands.name_ko : null}
+          brandHref={p.brands ? `/brand/${p.brands.slug}` : undefined}
+          sold={!!p.is_sold}
+        />
 
         {/* 상품 정보 */}
-        <section className="px-5 pt-9 ">
-          {p.brands && (
-            <Link href={`/brand/${p.brands.slug}`} className="eyebrow hover:opacity-70">{p.brands.name_en ?? p.brands.name_ko}</Link>
-          )}
-          {p.is_sold && (
-            <p className="mt-4 w-fit border border-fg/50 px-3 py-1.5 font-display text-[9.5px] font-medium uppercase tracking-[0.4em] text-fg/80">
-              Sold
-            </p>
-          )}
-          <h1 className="mt-4 text-[22px] font-light leading-[1.45] tracking-[-0.01em]">{p.name}</h1>
-          <p className="mt-3 text-[12.5px] text-fg/45">
+        <section className="px-5 pt-7 ">
+          <p className="text-[12.5px] text-fg/45">
             {[p.collection, p.model_no && `Ref. ${p.model_no}`, p.gender || '공용'].filter(Boolean).join('  ·  ')}
           </p>
 

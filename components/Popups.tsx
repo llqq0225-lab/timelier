@@ -107,7 +107,7 @@ export function EntryPopup({ data }: { data: EntryPopupData | null }) {
 
 /* ---------------- 둘러보는 중 추천 팝업 ---------------- */
 
-type Rec = { id: number; name: string; thumbnail_url: string | null; recent_sales: number; view_count: number; collection: string | null; brands: { name_ko: string } | null };
+type Rec = { id: number; name: string; thumbnail_url: string | null; recent_sales: number; view_count: number; collection: string | null; brands: { name_ko: string; name_en: string | null } | null; is_sold?: boolean };
 
 function shuffle<T>(a: T[]) {
   const b = [...a];
@@ -122,11 +122,12 @@ function shuffle<T>(a: T[]) {
 async function pickRecommendations(recent: SavedItem[], count: number): Promise<Rec[]> {
   const supabase = createClient();
   const seen = new Set(recent.map((r) => r.id));
-  const fields = 'id, name, thumbnail_url, recent_sales, view_count, collection, brands(name_ko)';
+  const fields = 'id, name, thumbnail_url, recent_sales, view_count, collection, is_sold, brands(name_ko, name_en)';
   const out: Rec[] = [];
   const add = (rows: Rec[] | null) => {
     for (const r of shuffle(rows ?? [])) {
       if (out.length >= count) break;
+      if (r.is_sold) continue; // 판매 완료는 추천에서 뺌
       if (!seen.has(r.id) && !out.some((o) => o.id === r.id)) out.push(r);
     }
   };
@@ -191,44 +192,61 @@ export function RecommendPopup({ kakao }: { kakao: KakaoUrls }) {
   }, [path, recent]);
 
   return (
-    <Modal open={open} onClose={() => setOpen(false)} className="max-w-[340px] ">
-      <div className="p-4 ">
-        <div className="flex items-center justify-between">
-          <h2 className="text-[15px] font-semibold">이런 제품은 어떠신가요?</h2>
-          <button onClick={() => setOpen(false)} aria-label="닫기" className="flex h-8 w-8 items-center justify-center rounded-full bg-panel text-lg active:scale-90">×</button>
+    <Modal open={open} onClose={() => setOpen(false)} className="max-w-[360px] !rounded-none border border-rule">
+      <div className="flex max-h-[82svh] flex-col">
+        {/* 제목 */}
+        <div className="flex items-start justify-between gap-3 px-5 pt-6 pb-4">
+          <div>
+            <p className="font-display text-[9.5px] font-medium uppercase tracking-[0.38em] text-accent">For you</p>
+            <h2 className="mt-2 text-[17px] font-light tracking-[-0.01em] text-fg">이런 시계는 어떠세요?</h2>
+          </div>
+          <button type="button" onClick={() => setOpen(false)} aria-label="닫기" className="-mr-1.5 flex h-9 w-9 shrink-0 items-center justify-center text-fg/50 transition-colors hover:text-fg">
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.2"><path d="M1 1l12 12M13 1L1 13" /></svg>
+          </button>
         </div>
-        {/* 휴대폰: 작은 카드 옆으로 넘기기 / PC: 5칸 */}
-        <div className="-mx-4 mt-3 flex gap-2.5 overflow-x-auto no-scrollbar snap-x scroll-px-4 px-4 ">
-          {items.map((p) => (
-            <Link
-              key={p.id}
-              href={`/product/${p.id}`}
-              onClick={() => setOpen(false)}
-              className="group block w-[118px] shrink-0 snap-start active:scale-95 transition-transform"
-            >
-              <div className="aspect-square overflow-hidden rounded-md bg-panel">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                {p.thumbnail_url && <img src={thumb(p.thumbnail_url)} alt={p.name} className="h-full w-full object-cover group-hover:scale-105 transition duration-300" />}
-              </div>
-              <p className="mt-1.5 text-[12px] font-semibold">{p.brands?.name_ko}</p>
-              <p className="mt-0.5 text-[11px] leading-snug text-fg/55 line-clamp-2">{p.name}</p>
-              {p.recent_sales > 0 ? (
-                <p className="mt-0.5 text-[10px] font-semibold text-blue-600">최근판매 {p.recent_sales}건</p>
-              ) : p.view_count >= 10 && <p className="mt-0.5 text-[10px] text-fg/40">조회 {p.view_count.toLocaleString()}</p>}
-            </Link>
+
+        {/* 세로 목록 5개 */}
+        <ul className="min-h-0 flex-1 overflow-y-auto overscroll-contain border-t border-rule px-5">
+          {items.slice(0, 5).map((p) => (
+            <li key={p.id} className="border-b border-rule last:border-b-0">
+              <Link href={`/product/${p.id}`} onClick={() => setOpen(false)} className="group flex items-center gap-4 py-3">
+                <span className="block h-[64px] w-[51px] shrink-0 overflow-hidden bg-panel">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  {p.thumbnail_url && <img src={thumb(p.thumbnail_url)} alt={p.name} className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />}
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block font-display text-[9px] font-medium uppercase tracking-[0.3em] text-accent/90">
+                    {p.brands?.name_en ?? p.brands?.name_ko}
+                  </span>
+                  <span className="mt-1.5 block text-[13px] leading-snug text-fg/90 line-clamp-2">{p.name}</span>
+                  {p.recent_sales > 0 ? (
+                    <span className="mt-1.5 block text-[11px] text-[#d9bd8f]">최근 판매 {p.recent_sales}건</span>
+                  ) : (
+                    p.view_count >= 10 && <span className="mt-1.5 block text-[11px] text-fg/40">조회 {p.view_count.toLocaleString()}</span>
+                  )}
+                </span>
+                <svg width="7" height="12" viewBox="0 0 7 12" fill="none" stroke="currentColor" strokeWidth="1.2" className="shrink-0 text-fg/30 transition-colors group-hover:text-accent">
+                  <path d="M1 1l5 5-5 5" />
+                </svg>
+              </Link>
+            </li>
           ))}
+        </ul>
+
+        {/* 아래: 상담 · 오늘 그만 보기 */}
+        <div className="border-t border-rule px-5 pt-4 pb-5">
+          {hasKakao(kakao) && (
+            <KakaoLink
+              urls={kakao}
+              className="block border border-accent/60 py-3 text-center text-[12.5px] text-accent transition-colors hover:bg-accent hover:text-paper"
+            >
+              찾으시는 시계가 없나요? 카톡으로 구해드려요
+            </KakaoLink>
+          )}
+          <button type="button" onClick={() => { hideToday(KEY); setOpen(false); }} className="mx-auto mt-3.5 block text-[11px] text-fg/40 hover:text-fg/70">
+            오늘 하루 보지 않기
+          </button>
         </div>
-        {hasKakao(kakao) && (
-          <KakaoLink
-            urls={kakao}
-            className="mt-3.5 block rounded-md bg-blue-50 py-2.5 text-center text-[12px] font-semibold text-blue-700 active:scale-[0.98] transition-transform"
-          >
-            찾으시는 상품이 없으신가요? 카톡으로 구해드려요
-          </KakaoLink>
-        )}
-        <button onClick={() => { hideToday(KEY); setOpen(false); }} className="mx-auto mt-2.5 block text-[11px] text-fg/55">
-          오늘 하루 보지 않기
-        </button>
       </div>
     </Modal>
   );
